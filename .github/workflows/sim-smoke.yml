@@ -1,0 +1,47 @@
+name: simulation-smoke
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    container:
+      image: ros:jazzy-ros-base-noble
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y \
+            python3-colcon-common-extensions \
+            ros-jazzy-joint-state-publisher \
+            ros-jazzy-navigation2 \
+            ros-jazzy-nav2-bringup \
+            ros-jazzy-robot-localization \
+            ros-jazzy-robot-state-publisher \
+            ros-jazzy-ros-gz \
+            ros-jazzy-rviz2 \
+            ros-jazzy-slam-toolbox \
+            ros-jazzy-xacro
+
+      - name: Build workspace
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --symlink-install
+
+      - name: Run simulation smoke test
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          ./scripts/ci_smoke.sh
