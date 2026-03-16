@@ -45,3 +45,10 @@ jobs:
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
           ./scripts/ci_smoke.sh
+
+      - name: Run odometry acceptance test
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          ./scripts/ci_odom.sh
