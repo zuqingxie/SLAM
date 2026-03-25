@@ -49,6 +49,8 @@ ros2 launch nr_amr_bringup phase_a.launch.py \
   use_rviz:=False \
   use_nav2:=False \
   use_slam:=False \
+  start_teleop:=False \
+  use_foxglove:=False \
   world:="${world_path}" \
   x_pose:="${x_pose}" \
   y_pose:="${y_pose}" \

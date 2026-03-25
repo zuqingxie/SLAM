@@ -5,7 +5,7 @@
   <xacro:property name="base_height" value="0.12"/>
   <xacro:property name="base_mass" value="34.0"/>
 
-  <xacro:property name="wheel_radius" value="0.10"/>
+  <xacro:property name="wheel_radius" value="0.065"/>
   <xacro:property name="wheel_width" value="0.04"/>
   <xacro:property name="wheel_mass" value="2.0"/>
   <xacro:property name="wheel_separation" value="0.46"/>
@@ -14,7 +14,8 @@
 
   <xacro:property name="caster_radius" value="0.04"/>
   <xacro:property name="caster_mass" value="0.3"/>
-  <xacro:property name="caster_x_offset" value="-0.19"/>
+  <!-- casters sit at the 4 corners of the base, inset from each edge -->
+  <xacro:property name="caster_inset" value="0.06"/>
   <xacro:property name="caster_z_offset" value="${caster_radius - (wheel_radius + base_height / 2.0)}"/>
 
   <xacro:property name="base_link_z" value="${wheel_radius + (base_height / 2.0)}"/>
@@ -59,6 +60,32 @@
         iyz="0.0"
         izz="${2.0 * mass * radius * radius / 5.0}"/>
     </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="caster" params="name x y">
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${x} ${y} ${caster_z_offset}" rpy="0 0 0"/>
+    </joint>
+    <link name="${name}_link">
+      <visual>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+        <material name="silver">
+          <color rgba="0.75 0.77 0.79 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+      </collision>
+      <xacro:inertial_sphere mass="${caster_mass}" radius="${caster_radius}"/>
+    </link>
+    <gazebo reference="${name}_link">
+      <mu1>0.02</mu1>
+      <mu2>0.02</mu2>
+      <kp>100000.0</kp>
+      <kd>10.0</kd>
+    </gazebo>
   </xacro:macro>
 
   <link name="base_footprint"/>
@@ -138,28 +165,11 @@
     <xacro:inertial_cylinder mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
   </link>
 
-  <joint name="rear_caster_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="rear_caster_link"/>
-    <origin xyz="${caster_x_offset} 0 ${caster_z_offset}" rpy="0 0 0"/>
-  </joint>
-
-  <link name="rear_caster_link">
-    <visual>
-      <geometry>
-        <sphere radius="${caster_radius}"/>
-      </geometry>
-      <material name="silver">
-        <color rgba="0.75 0.77 0.79 1.0"/>
-      </material>
-    </visual>
-    <collision>
-      <geometry>
-        <sphere radius="${caster_radius}"/>
-      </geometry>
-    </collision>
-    <xacro:inertial_sphere mass="${caster_mass}" radius="${caster_radius}"/>
-  </link>
+  <!-- Four corner passive casters -->
+  <xacro:caster name="front_left_caster"  x="${ base_length / 2.0 - caster_inset}" y="${ base_width / 2.0 - caster_inset}"/>
+  <xacro:caster name="front_right_caster" x="${ base_length / 2.0 - caster_inset}" y="${-(base_width / 2.0 - caster_inset)}"/>
+  <xacro:caster name="rear_left_caster"   x="${-(base_length / 2.0 - caster_inset)}" y="${ base_width / 2.0 - caster_inset}"/>
+  <xacro:caster name="rear_right_caster"  x="${-(base_length / 2.0 - caster_inset)}" y="${-(base_width / 2.0 - caster_inset)}"/>
 
   <joint name="laser_joint" type="fixed">
     <parent link="base_link"/>
@@ -249,13 +259,6 @@
     <mu2>2.0</mu2>
     <kp>1000000.0</kp>
     <kd>100.0</kd>
-  </gazebo>
-
-  <gazebo reference="rear_caster_link">
-    <mu1>0.02</mu1>
-    <mu2>0.02</mu2>
-    <kp>100000.0</kp>
-    <kd>10.0</kd>
   </gazebo>
 
   <gazebo reference="imu_link">

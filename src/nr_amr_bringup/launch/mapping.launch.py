@@ -16,6 +16,10 @@ def generate_launch_description():
     use_sim_time = LaunchConfiguration("use_sim_time")
     headless = LaunchConfiguration("headless")
     use_rviz = LaunchConfiguration("use_rviz")
+    start_teleop = LaunchConfiguration("start_teleop")
+    use_foxglove = LaunchConfiguration("use_foxglove")
+    foxglove_port = LaunchConfiguration("foxglove_port")
+    foxglove_address = LaunchConfiguration("foxglove_address")
     world = LaunchConfiguration("world")
     x_pose = LaunchConfiguration("x_pose")
     y_pose = LaunchConfiguration("y_pose")
@@ -30,6 +34,10 @@ def generate_launch_description():
             DeclareLaunchArgument("use_sim_time", default_value="True"),
             DeclareLaunchArgument("headless", default_value="False"),
             DeclareLaunchArgument("use_rviz", default_value="True"),
+            DeclareLaunchArgument("start_teleop", default_value="True"),
+            DeclareLaunchArgument("use_foxglove", default_value="False"),
+            DeclareLaunchArgument("foxglove_port", default_value="8765"),
+            DeclareLaunchArgument("foxglove_address", default_value="0.0.0.0"),
             DeclareLaunchArgument("world", default_value=default_world),
             DeclareLaunchArgument("x_pose", default_value="0.0"),
             DeclareLaunchArgument("y_pose", default_value="0.0"),
@@ -41,6 +49,10 @@ def generate_launch_description():
                     "use_sim_time": use_sim_time,
                     "headless": headless,
                     "use_rviz": use_rviz,
+                    "start_teleop": start_teleop,
+                    "use_foxglove": use_foxglove,
+                    "foxglove_port": foxglove_port,
+                    "foxglove_address": foxglove_address,
                     "use_slam": "True",
                     "use_nav2": "False",
                     "autostart": "False",

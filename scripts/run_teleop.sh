@@ -8,4 +8,4 @@ workspace_dir="$(cd "${script_dir}/.." && pwd)"
 source /opt/ros/jazzy/setup.bash
 source "${workspace_dir}/install/setup.bash"
 
-exec ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/cmd_vel
+exec ros2 run nr_amr_bringup arrow_teleop.py --ros-args -r cmd_vel:=/cmd_vel

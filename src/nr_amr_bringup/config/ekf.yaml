@@ -1,7 +1,7 @@
 ekf_filter_node:
   ros__parameters:
     frequency: 50.0
-    sensor_timeout: 0.15
+    sensor_timeout: 0.5
     two_d_mode: true
     publish_tf: true
     publish_acceleration: false

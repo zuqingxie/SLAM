@@ -20,7 +20,8 @@ This repository contains the Phase A baseline for a ROS 2 Jazzy + Gazebo Harmoni
 - `src/nr_amr_bringup`: EKF, SLAM, Nav2, and one-click bringup
 - `scripts/ci_smoke.sh`: headless simulation smoke test
 - `scripts/ci_odom.sh`: headless Phase B odometry acceptance test
-- `scripts/run_teleop.sh`: keyboard teleop for manual mapping
+- `scripts/run_teleop.sh`: arrow-key teleop helper
+- `scripts/run_phase_a.sh`: interactive bringup wrapper with stale-process cleanup
 
 ## Phase A Deliverables
 
@@ -33,7 +34,7 @@ This repository contains the Phase A baseline for a ROS 2 Jazzy + Gazebo Harmoni
   - `base_link -> right_wheel_link`
 - Simulated wheel odometry, IMU, and 2D lidar
 - Deterministic indoor Gazebo world
-- One-command bringup with simulation, EKF, SLAM, Nav2, and RViz
+- One-command bringup with simulation, EKF, SLAM, RViz, and arrow-key teleop
 - GitHub Actions smoke test for headless simulation bringup
 
 ## Build
@@ -47,6 +48,23 @@ source install/setup.bash
 
 ## Run
 
+The default Phase A bringup is now tuned for manual mapping. It starts Gazebo, EKF, `slam_toolbox`, a mapping-focused RViz layout, and a separate arrow-key teleop console. Nav2 stays off by default so RViz no longer shows the misleading localization state from the Nav2 default view.
+
+Recommended interactive start on Windows + WSL:
+
+```bash
+cd /home/zuqingxie/NextRobotics/SLAM
+./scripts/run_phase_a.sh
+```
+
+To enable Foxglove WebSocket support in WSL, install the bridge once:
+
+```bash
+sudo apt install ros-jazzy-foxglove-bridge
+```
+
+Direct `ros2 launch` still works:
+
 ```bash
 source /opt/ros/jazzy/setup.bash
 cd /home/zuqingxie/NextRobotics/SLAM
@@ -56,16 +74,34 @@ ros2 launch nr_amr_bringup phase_a.launch.py
 
 ## Useful Variants
 
+Bring Nav2 online as well:
+
+```bash
+ros2 launch nr_amr_bringup phase_a.launch.py use_nav2:=True
+```
+
+Bring Foxglove online as well:
+
+```bash
+ros2 launch nr_amr_bringup phase_a.launch.py use_foxglove:=True
+```
+
+Disable RViz and Foxglove explicitly:
+
+```bash
+ros2 launch nr_amr_bringup phase_a.launch.py use_rviz:=False use_foxglove:=False
+```
+
 Headless simulation without RViz:
 
 ```bash
-ros2 launch nr_amr_bringup phase_a.launch.py headless:=True use_rviz:=False
+ros2 launch nr_amr_bringup phase_a.launch.py headless:=True use_rviz:=False start_teleop:=False
 ```
 
 Smoke-test mode without Nav2:
 
 ```bash
-ros2 launch nr_amr_bringup phase_a.launch.py headless:=True use_rviz:=False use_nav2:=False
+ros2 launch nr_amr_bringup phase_a.launch.py headless:=True use_rviz:=False use_nav2:=False start_teleop:=False
 ```
 
 Phase B odometry validation world:
@@ -76,6 +112,7 @@ ros2 launch nr_amr_bringup phase_a.launch.py \
   use_rviz:=False \
   use_nav2:=False \
   use_slam:=False \
+  start_teleop:=False \
   world:=/home/zuqingxie/NextRobotics/SLAM/src/nr_amr_sim/worlds/odom_validation_world.sdf \
   x_pose:=-14.0 \
   y_pose:=0.9
@@ -126,9 +163,20 @@ source install/setup.bash
 ros2 launch nr_amr_bringup mapping.launch.py
 ```
 
-Terminal 2:
+`mapping.launch.py` opens the arrow-key teleop console automatically. For automation or headless probes, use `start_teleop:=False`.
 
-```bash
-cd /home/zuqingxie/NextRobotics/SLAM
-./scripts/run_teleop.sh
+## Foxglove Desktop on Windows
+
+Use the Foxglove Desktop app's `Foxglove WebSocket` connection type, not the native `ROS` connection.
+
+After `foxglove_bridge` is installed and launched with `use_foxglove:=True`, connect from Windows Foxglove Desktop to:
+
+```text
+ws://localhost:8765
 ```
+
+The launch also exposes these parameters:
+
+- `use_foxglove:=True|False`
+- `foxglove_port:=8765`
+- `foxglove_address:=0.0.0.0`

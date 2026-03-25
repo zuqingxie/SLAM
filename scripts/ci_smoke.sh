@@ -30,7 +30,13 @@ wait_for_topic() {
 
 trap cleanup EXIT
 
-ros2 launch nr_amr_bringup phase_a.launch.py headless:=True use_rviz:=False use_nav2:=False >"${launch_log}" 2>&1 &
+ros2 launch nr_amr_bringup phase_a.launch.py \
+  headless:=True \
+  use_rviz:=False \
+  use_nav2:=False \
+  start_teleop:=False \
+  use_foxglove:=False \
+  >"${launch_log}" 2>&1 &
 launch_pid=$!
 
 wait_for_topic /clock

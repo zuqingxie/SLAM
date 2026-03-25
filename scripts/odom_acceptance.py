@@ -139,7 +139,7 @@ def parse_pose_message(raw_text: str, model_name: str) -> Pose2D:
     raise RuntimeError(f"Failed to find model '{model_name}' in Gazebo pose message.")
 
 
-def gazebo_pose(world_name: str, model_name: str) -> Pose2D:
+def gazebo_pose(world_name: str, model_name: str, timeout_sec: float = 10.0) -> Pose2D:
     topics = [
         f"/world/{world_name}/dynamic_pose/info",
         f"/world/{world_name}/pose/info",
@@ -147,8 +147,9 @@ def gazebo_pose(world_name: str, model_name: str) -> Pose2D:
 
     last_error: Optional[Exception] = None
     last_output = ""
-    for topic in topics:
-        for _ in range(3):
+    deadline = time.monotonic() + timeout_sec
+    while time.monotonic() < deadline:
+        for topic in topics:
             cmd = [
                 GZ_BINARY,
                 "topic",
@@ -170,7 +171,7 @@ def gazebo_pose(world_name: str, model_name: str) -> Pose2D:
                 return parse_pose_message(result.stdout, model_name)
             except RuntimeError as exc:
                 last_error = exc
-                time.sleep(0.2)
+        time.sleep(0.5)
 
     if last_output:
         try:
@@ -325,9 +326,9 @@ def straight_line_check(node: OdomAcceptanceNode, world_name: str, model_name: s
 
 def low_speed_reverse_check(node: OdomAcceptanceNode) -> List[str]:
     forward_low = node.hold_command(0.10, 0.0, 6.0)
-    stop_a = node.hold_command(0.0, 0.0, 1.5)
+    stop_a = node.hold_command(0.0, 0.0, 2.0)
     reverse_low = node.hold_command(-0.10, 0.0, 4.0)
-    stop_b = node.hold_command(0.0, 0.0, 1.5)
+    stop_b = node.hold_command(0.0, 0.0, 2.0)
 
     settled_stop = settled_tail(stop_a) + settled_tail(stop_b)
     failures = []
